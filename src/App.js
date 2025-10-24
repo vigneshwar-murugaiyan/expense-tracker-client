@@ -60,10 +60,21 @@ function App() {
 
   const addExpense = async (expense) => {
     try {
+      console.log('Sending expense data:', expense);
       const response = await axios.post(`${API_URL}/expenses`, expense);
+      console.log('Server response:', response.data);
       setExpenses([response.data, ...expenses]);
+      return true;
     } catch (error) {
-      console.error('Error adding expense:', error);
+      console.error('Error adding expense:', error.response?.data || error.message);
+      toast({
+        title: 'Error',
+        description: error.response?.data?.message || 'Failed to add expense',
+        status: 'error',
+        duration: 3000,
+        isClosable: true,
+      });
+      return false;
     }
   };
 

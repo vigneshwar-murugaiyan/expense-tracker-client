@@ -31,7 +31,7 @@ function ExpenseForm({ onSubmit }) {
   const bgColor = useColorModeValue('white', 'gray.700');
   const borderColor = useColorModeValue('gray.200', 'gray.600');
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     
     if (!title || !amount || !category || !date) {
@@ -45,7 +45,7 @@ function ExpenseForm({ onSubmit }) {
       return;
     }
 
-    onSubmit({
+    const success = await onSubmit({
       title,
       amount: parseFloat(amount),
       category,
@@ -53,20 +53,22 @@ function ExpenseForm({ onSubmit }) {
       notes
     });
 
-    // Reset form
-    setTitle('');
-    setAmount('');
-    setCategory('');
-    setDate(new Date().toISOString().split('T')[0]);
-    setNotes('');
+    if (success) {
+      // Reset form
+      setTitle('');
+      setAmount('');
+      setCategory('');
+      setDate(new Date().toISOString().split('T')[0]);
+      setNotes('');
 
-    toast({
-      title: 'Success',
-      description: 'Expense added successfully',
-      status: 'success',
-      duration: 3000,
-      isClosable: true,
-    });
+      toast({
+        title: 'Success',
+        description: 'Expense added successfully',
+        status: 'success',
+        duration: 3000,
+        isClosable: true,
+      });
+    }
   };
 
   return (
