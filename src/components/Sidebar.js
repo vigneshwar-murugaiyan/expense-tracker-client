@@ -20,7 +20,8 @@ const menuItems = [
   { name: 'Dashboard', icon: FiHome, path: '/' },
   { name: 'Add Expense', icon: FiDollarSign, path: '/add' },
   { name: 'Expenses', icon: FiFolder, path: '/expenses' },
-  { name: 'Categories', icon: FiPieChart, path: '/categories' }
+  { name: 'Categories', icon: FiPieChart, path: '/categories' },
+  { name: 'Reports', icon: FiBarChart2, path: '/reports' }
 ];
 
 const SidebarItem = ({ icon, name, path, isActive }) => {

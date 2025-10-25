@@ -14,18 +14,20 @@ import {
   Icon,
   Text,
   Textarea,
-  useColorModeValue
+  useColorModeValue,
+  useDisclosure
 } from '@chakra-ui/react';
 import { FiDollarSign, FiCalendar, FiFile, FiTag } from 'react-icons/fi';
+import CategoryForm from './CategoryForm';
 
-const categories = ['Food', 'Transportation', 'Entertainment', 'Shopping', 'Utilities', 'Other'];
-
-function ExpenseForm({ onSubmit }) {
+function ExpenseForm({ onSubmit, categories = [], onAddCategory }) {
   const [title, setTitle] = useState('');
   const [amount, setAmount] = useState('');
   const [category, setCategory] = useState('');
+
   const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
   const [notes, setNotes] = useState('');
+  const { isOpen, onOpen, onClose } = useDisclosure();
   const toast = useToast();
   
   const bgColor = useColorModeValue('white', 'gray.700');
@@ -133,23 +135,34 @@ function ExpenseForm({ onSubmit }) {
 
         <FormControl isRequired>
           <FormLabel>Category</FormLabel>
-          <InputGroup>
-            <InputLeftElement pointerEvents="none">
-              <Icon as={FiTag} color="gray.500" />
-            </InputLeftElement>
-            <Select
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              placeholder="Select category"
-              pl={10}
+          <HStack>
+            <Box flex="1">
+              <InputGroup>
+                <InputLeftElement pointerEvents="none">
+                  <Icon as={FiTag} color="gray.500" />
+                </InputLeftElement>
+                <Select
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                  placeholder="Select category"
+                  pl={10}
+                >
+                  {categories.map((cat) => (
+                    <option key={cat._id} value={cat.name}>
+                      {cat.icon} {cat.name}
+                    </option>
+                  ))}
+                </Select>
+              </InputGroup>
+            </Box>
+            <Button
+              colorScheme="blue"
+              variant="ghost"
+              onClick={onOpen}
             >
-              {categories.map((category) => (
-                <option key={category} value={category}>
-                  {category}
-                </option>
-              ))}
-            </Select>
-          </InputGroup>
+              + New Category
+            </Button>
+          </HStack>
         </FormControl>
 
         <FormControl>
@@ -177,6 +190,38 @@ function ExpenseForm({ onSubmit }) {
           Add Expense
         </Button>
       </VStack>
+
+      <CategoryForm
+        isOpen={isOpen}
+        onClose={() => {
+          onClose();
+          // If category creation failed, reset the category select
+          if (!category) {
+            setCategory('');
+          }
+        }}
+        onSubmit={async (categoryData) => {
+          try {
+            const result = await onAddCategory(categoryData);
+            if (result && result.name) {
+              setCategory(result.name);
+              onClose();
+              return result;
+            }
+            return null;
+          } catch (error) {
+            console.error('Error adding category:', error);
+            toast({
+              title: 'Error',
+              description: error?.response?.data?.message || 'Failed to add category',
+              status: 'error',
+              duration: 3000,
+              isClosable: true,
+            });
+            return null;
+          }
+        }}
+      />
     </Box>
   );
 }

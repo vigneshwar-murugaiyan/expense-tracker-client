@@ -9,19 +9,14 @@ import {
   HStack,
   Badge,
   Progress,
-  useColorModeValue
+  IconButton,
+  useColorModeValue,
+  useToast
 } from '@chakra-ui/react';
+import { DeleteIcon } from '@chakra-ui/icons';
 
-const categories = [
-  { name: 'Food', color: 'red', icon: '🍔' },
-  { name: 'Transportation', color: 'blue', icon: '🚗' },
-  { name: 'Entertainment', color: 'purple', icon: '🎮' },
-  { name: 'Shopping', color: 'pink', icon: '🛍️' },
-  { name: 'Utilities', color: 'green', icon: '💡' },
-  { name: 'Other', color: 'gray', icon: '📦' }
-];
-
-function CategoryView({ expenses }) {
+function CategoryView({ expenses, categories, onDeleteCategory }) {
+  const toast = useToast();
   const bgColor = useColorModeValue('white', 'gray.800');
   const borderColor = useColorModeValue('gray.200', 'gray.700');
 
@@ -68,14 +63,25 @@ function CategoryView({ expenses }) {
                     <Text fontSize="2xl">{category.icon}</Text>
                     <Heading size="md">{category.name}</Heading>
                   </HStack>
-                  <Badge colorScheme={category.color.split('.')[0]} fontSize="sm">
-                    {categoryData.count} items
-                  </Badge>
+                  <HStack>
+                    <Badge colorScheme={category.color} fontSize="sm">
+                      {categoryData.count} items
+                    </Badge>
+                    <IconButton
+                      icon={<DeleteIcon />}
+                      variant="ghost"
+                      colorScheme="red"
+                      size="sm"
+                      isDisabled={categoryData.count > 0}
+                      onClick={() => onDeleteCategory(category._id)}
+                      aria-label="Delete category"
+                    />
+                  </HStack>
                 </HStack>
                 
                 <Box>
                   <Text fontSize="2xl" fontWeight="bold" color={category.color}>
-                    ${categoryData.total.toFixed(2)}
+                    ₹{categoryData.total.toLocaleString('en-IN')}
                   </Text>
                   <Text fontSize="sm" color="gray.500">
                     {percentage.toFixed(1)}% of total expenses
@@ -84,7 +90,7 @@ function CategoryView({ expenses }) {
                 
                 <Progress
                   value={percentage}
-                  colorScheme={category.color.split('.')[0]}
+                  colorScheme={category.color}
                   size="sm"
                   rounded="full"
                 />
@@ -93,7 +99,7 @@ function CategoryView({ expenses }) {
                   {categoryData.expenses.slice(0, 3).map((expense) => (
                     <HStack key={expense._id} justify="space-between">
                       <Text fontSize="sm" noOfLines={1}>{expense.title}</Text>
-                      <Text fontSize="sm" fontWeight="bold">${expense.amount.toFixed(2)}</Text>
+                      <Text fontSize="sm" fontWeight="bold">₹{expense.amount.toLocaleString('en-IN')}</Text>
                     </HStack>
                   ))}
                 </VStack>
